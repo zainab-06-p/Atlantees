@@ -145,7 +145,11 @@ def generate_plan(req,previous,recent,seed):
                 status=exc.response.status_code
                 reason=f"{provider} returned HTTP {status}."
                 if status==429:
-                    reason+=" The provider is rate limited. Please retry later."
+                    try:
+                        snippet=str(exc.response.json().get("error",{}).get("message","")).replace("\n"," ").strip()[:140]
+                    except Exception:
+                        snippet=exc.response.text.replace("\n"," ").strip()[:140]
+                    reason+=" The provider is rate limited."+(f" {snippet}" if snippet else "")+" Please retry later."
                 if status in (401,403):
                     reason+=" Check your API key and model access."
                 if status not in (400,422):
