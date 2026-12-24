@@ -1,0 +1,322 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Atlantees Player</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: #08141c;
+        color: #fff;
+        overflow: hidden;
+        font: 600 15px system-ui;
+      }
+      #back,
+      #stage,
+      #weather,
+      #flash,
+      #veil {
+        position: absolute;
+        inset: 0;
+      }
+      #back {
+        background-size: cover;
+        background-position: 50% 45%;
+        transform: scale(1.06);
+      }
+      #stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+      #weather,
+      #flash {
+        pointer-events: none;
+      }
+      #weather {
+        background: linear-gradient(
+          #051521b0,
+          transparent 18%,
+          transparent 72%,
+          #081523aa
+        );
+      }
+      #flash {
+        box-shadow: inset 0 0 110px #ff3344;
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      #hud,
+      #pad {
+        position: absolute;
+        left: 4%;
+        right: 4%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      #hud {
+        top: 14px;
+      }
+      #pad {
+        bottom: 18px;
+      }
+      button,
+      .stat {
+        color: white;
+        background: #091324ce;
+        border: 1px solid #ffffff38;
+        border-radius: 18px;
+        padding: 12px 15px;
+        font: bold 15px system-ui;
+        pointer-events: auto;
+        cursor: pointer;
+        box-shadow: 0 3px 16px #05132230;
+      }
+      #pad button {
+        font-size: 24px;
+        border-radius: 50%;
+        height: 60px;
+        width: 60px;
+        display: grid;
+        place-content: center;
+        background: #10202dd9;
+        backdrop-filter: blur(10px);
+      }
+      #pad .on,
+      #pad #act,
+      .main {
+        background: #68f4cf;
+        color: #07201d;
+      }
+      #pad #act {
+        font-size: 15px;
+        width: 76px;
+        height: 76px;
+      }
+      #pad #act.on {
+        background: #fff;
+      }
+      #heart {
+        color: #ff8896;
+      }
+      #total {
+        color: #ffe398;
+      }
+      #keys {
+        display: grid;
+        gap: 5px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #keys.vertical #up {
+        grid-column: 2;
+      }
+      #left {
+        grid-column: 1;
+      }
+      #veil {
+        background: #04151bc9;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        backdrop-filter: blur(9px);
+        padding: 20px;
+        text-align: center;
+      }
+      #veil p {
+        margin: 0;
+        max-width: 410px;
+        line-height: 1.5;
+      }
+      #veil h1 {
+        margin: 0;
+        letter-spacing: -1px;
+      }
+      #veil button {
+        min-width: 160px;
+      }
+      #hint {
+        color: #b0c9cd;
+        font-size: 14px;
+      }
+      #pause {
+        font-size: 17px;
+      }
+      #meter {
+        position: absolute;
+        top: 0;
+        background: #64ffdc;
+        height: 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-height: 520px) {
+        #pad button {
+          width: 46px;
+          height: 46px;
+        }
+        #pad #act {
+          width: 58px;
+          height: 58px;
+        }
+        #pad {
+          bottom: 10px;
+        }
+        #hud {
+          top: 5px;
+        }
+        .stat,
+        button {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+      }
+      .duel #hud {
+        display: grid;
+        grid-template-columns: 1fr 42px 1fr;
+        gap: 12px;
+        left: 5%;
+        right: 5%;
+        align-items: start;
+      }
+      .duel #pause {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 6px;
+      }
+      .duel #heart,
+      .duel #total {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        min-width: 0;
+        position: relative;
+        border: 0;
+        font-size: clamp(12px, 2.1vw, 18px);
+        background: none;
+        box-shadow: none;
+        color: white;
+        padding: 0 0 14px;
+        border-radius: 0;
+        text-shadow: 0 2px 6px #060413;
+      }
+      .duel #total {
+        grid-column: 3;
+        text-align: right;
+      }
+      .duel .stat:after,
+      .duel .stat:before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 9px;
+        transform: skewX(-25deg);
+        width: 100%;
+        background: #191b2cdc;
+      }
+      .duel .stat:after {
+        width: var(--hp, 100%);
+        background: var(--tint, #66ffcc);
+        transition: width 0.17s;
+      }
+      .duel #total:after {
+        right: 0;
+        left: auto;
+        background: #ff7568;
+      }
+      .duel #keys {
+        display: flex;
+      }
+      .duel #pad {
+        gap: 6px;
+        bottom: 5%;
+        justify-content: flex-end;
+      }
+      .duel #pad #keys {
+        margin-right: auto;
+      }
+      .duel #pad button {
+        width: clamp(42px, 15vw, 76px);
+        height: clamp(42px, 15vw, 76px);
+        font-size: clamp(12px, 2.5vw, 16px);
+        font-weight: 800;
+      }
+      .duel #pad #keys button {
+        font-size: 24px;
+      }
+      .duel #pad #kick {
+        background: #ffce83;
+        color: #361a20;
+      }
+      .duel #pad #kick.on {
+        background: white;
+      }
+      .duel #back {
+        background-position: 50% 35%;
+      }
+      .duel #weather {
+        background: linear-gradient(
+          #0b0c22cf,
+          transparent 23%,
+          transparent 67%,
+          #0b0a16c9
+        );
+      }
+      @media (max-height: 480px) {
+        .duel #pad button {
+          width: 50px;
+          height: 50px;
+          font-size: 12px;
+        }
+        .duel #pad {
+          bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="back"></div>
+    <div id="stage"></div>
+    <canvas id="weather"></canvas>
+    <div id="flash"></div>
+    <div id="meter"></div>
+    <div id="hud">
+      <div class="stat" id="heart"></div>
+      <div class="stat" id="total"></div>
+      <button id="pause" aria-label="Pause">Ⅱ</button>
+    </div>
+    <div id="pad">
+      <div id="keys">
+        <button id="up">↑</button><button id="left">←</button
+        ><button id="down">↓</button><button id="right">→</button>
+      </div>
+      <button id="guard" hidden>Block</button>
+      <button id="act">Jump</button>
+      <button id="kick" hidden>Kick</button>
+    </div>
+    <div id="veil" hidden>
+      <h1 id="headline"></h1>
+      <p id="note"></p>
+      <p id="hint"></p>
+      <button class="main" id="resume">Resume</button
+      ><button id="exit">Save & exit</button>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

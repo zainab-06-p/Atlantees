@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Atlantees",
+    "slug": "atlantees",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.atlantees.studio"
+    },
+    "ios": {
+      "bundleIdentifier": "com.atlantees.studio",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Connect to the Atlantees game designer on your computer.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sqlite",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "assetBundlePatterns": [
+      "assets/*"
+    ],
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
+    }
+  }
+}

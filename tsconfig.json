@@ -1,0 +1,1 @@
+{"extends":"expo/tsconfig.base","compilerOptions":{"strict":true,"moduleResolution":"bundler","lib":["dom","esnext"]},"include":["*.ts","*.tsx","app/**/*.ts","app/**/*.tsx"]}
